@@ -87,7 +87,13 @@ export const CancelFrozenCommand: ICommand<ICancelFrozenCommandParams> = {
         const target = getSheetCommandTarget(univerInstanceService, { unitId: params?.unitId, subUnitId: params?.subUnitId });
         if (!target) return false;
 
-        const { unitId, subUnitId } = target;
+        const { unitId, subUnitId, worksheet } = target;
+
+        // OM-5751: skip if sheet is not frozen to avoid redundant free_pane requests
+        const freeze = worksheet.getFreeze();
+        if (!freeze || (freeze.xSplit === 0 && freeze.ySplit === 0)) {
+            return true;
+        }
 
         const redoMutationParams: ISetFrozenMutationParams = {
             unitId,
